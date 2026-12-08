@@ -41,6 +41,28 @@
       <div id="myCards" class="cards"></div>
     </section>
 
+<div id="arrangementArea">
+  <h3>Your Arrangement</h3>
+
+  <p>Select cards from your hand to create a group.</p>
+
+  <button onclick="createGroup(3)">
+    Create 3-Card Group
+  </button>
+
+  <button onclick="createGroup(4)">
+    Create 4-Card Group
+  </button>
+
+  <div id="groups"></div>
+
+  <button onclick="checkArrangement()">
+    Check Arrangement
+  </button>
+
+  <p id="arrangementMessage"></p>
+</div>
+    
   </main>
 
   <script src="script.js"></script>
