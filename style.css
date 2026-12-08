@@ -144,3 +144,17 @@ button:active {
   font-size: 13px;
   margin: 5px;
 }
+.game-joker {
+  background: #ffe066;
+  color: #222;
+  border: 3px solid #d49b00;
+  font-weight: bold;
+  white-space: pre-line;
+}
+
+.real-joker {
+  background: #d9b3ff;
+  color: #35105c;
+  border: 3px solid #7928a1;
+  font-weight: bold;
+}
