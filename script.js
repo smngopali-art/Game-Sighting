@@ -1,3 +1,7 @@
+
+document.getElementById("playButton").addEventListener("click", function() {
+  alert("Welcome! Your card game is starting.");
+});
 // CARD GAME DECK
 
 const suits = ["♥", "♦", "♣", "♠"];
