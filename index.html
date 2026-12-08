@@ -9,7 +9,6 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-
   <header>
     <h1>🃏 My Card Game</h1>
     <p>Five rounds • Lowest score wins</p>
@@ -17,8 +16,7 @@
 
   <main>
     <section id="setup" class="panel">
-      <h2>Start a New Game</h2>
-
+      <h2>Start Game</h2>
       <label for="playerCount">Number of players</label>
       <select id="playerCount">
         <option value="2">2 Players</option>
@@ -26,20 +24,16 @@
         <option value="4">4 Players</option>
         <option value="5">5 Players</option>
       </select>
-
-      <button id="playButton" class="primary-button">
-        Start Game
-      </button>
+      <button id="playButton" class="primary">Start Game</button>
     </section>
 
     <section id="gameTable" hidden>
-
-      <section class="status-panel panel">
+      <section class="panel status">
         <div>
           <strong id="roundLabel">Round 1 of 5</strong>
-          <p id="gameMessage">Your turn!</p>
+          <p id="gameMessage">Your turn</p>
         </div>
-        <div id="jokerInfo"></div>
+        <p id="jokerInfo"></p>
       </section>
 
       <section class="panel">
@@ -53,7 +47,6 @@
           <div id="deckPile" class="pile-card">Deck</div>
           <button id="drawDeck">Draw from Deck</button>
         </div>
-
         <div class="pile">
           <h3>Discard Pile</h3>
           <div id="discardPile" class="pile-card">Empty</div>
@@ -63,24 +56,27 @@
 
       <section class="panel">
         <h2>Your Hand</h2>
-        <p class="hint">Select a card after drawing to discard it.</p>
+        <p class="hint">Tap a card to select it. After drawing, select one card to discard.</p>
         <div id="myCards" class="my-cards"></div>
-
         <div class="actions">
-          <button id="discardButton" class="primary-button">
-            Discard Selected Card
-          </button>
-
-          <button id="declareButton" class="declare-button">
-            Declare 4 + 3
-          </button>
-
-          <button id="endTurnButton">
-            End Turn
-          </button>
+          <button id="discardButton" class="primary">Discard Selected Card</button>
+          <button id="clearSelectionButton">Clear Selection</button>
         </div>
+      </section>
 
+      <section class="panel">
+        <h2>Arrange Your Cards</h2>
+        <p class="hint">After discarding, select 3 or 4 cards and create a valid group. Cards remain in your hand.</p>
+        <div class="actions">
+          <button id="make3Button">Create 3-Card Group</button>
+          <button id="make4Button">Create 4-Card Group</button>
+        </div>
+        <div id="groups"></div>
         <p id="arrangementMessage"></p>
+        <div class="actions">
+          <button id="declareButton" class="declare">Declare 4 + 3</button>
+          <button id="endTurnButton">End Turn</button>
+        </div>
       </section>
 
       <section class="panel">
@@ -90,8 +86,8 @@
             <thead>
               <tr>
                 <th>Player</th>
-                <th>Round Score</th>
-                <th>Total Score</th>
+                <th>Round</th>
+                <th>Total</th>
               </tr>
             </thead>
             <tbody id="scoreboard"></tbody>
@@ -102,20 +98,12 @@
       <section id="roundResult" class="panel" hidden>
         <h2>Round Result</h2>
         <p id="resultMessage"></p>
-        <button id="nextRoundButton" class="primary-button" hidden>
-          Start Next Round
-        </button>
-        <button id="playAgainButton" class="primary-button" hidden>
-          Play Again
-        </button>
+        <button id="nextRoundButton" class="primary" hidden>Start Next Round</button>
+        <button id="playAgainButton" class="primary" hidden>Play Again</button>
       </section>
-
     </section>
   </main>
 
-  <footer>
-    <p>My Card Game • Version 1</p>
-  </footer>
-
+  <footer>My Card Game</footer>
 </body>
 </html>
