@@ -7,6 +7,7 @@ let players = [];
 let discardPile = [];
 let selectedCards = [];
 let selectedCard = null;
+let roundFaceUpCard = null;
 let currentPlayer = 0;
 let hasDrawn = false;
 let gameRunning = false;
