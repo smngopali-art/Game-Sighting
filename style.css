@@ -1,182 +1,290 @@
+
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 body {
-  background: #123d2b;
-  color: white;
+  margin: 0;
+  padding: 0;
+  background: #082b20;
+  color: #ffffff;
   font-family: Arial, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
-.game-container {
-  width: 100%;
-  max-width: 500px;
-  min-height: 100vh;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+header {
   text-align: center;
+  padding: 22px 12px;
+  background: #061e17;
+  border-bottom: 2px solid #d6ad45;
 }
 
-h1 {
-  font-size: 32px;
-  margin-bottom: 15px;
-  color: #ffd700;
+header h1 {
+  margin: 0 0 8px;
+  color: #f5d77b;
 }
 
-p {
-  font-size: 17px;
-  margin-bottom: 30px;
+header p {
+  margin: 0;
+  color: #c6d7ce;
 }
 
-button {
-  background: #ffd700;
-  color: #123d2b;
-  border: none;
+main {
+  width: min(100%, 950px);
+  margin: auto;
+  padding: 15px;
+}
+
+.panel {
+  background: #124532;
+  border: 1px solid #387456;
   border-radius: 12px;
-  padding: 15px 40px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 
-button:active {
-  transform: scale(0.96);
+h2 {
+  margin-top: 0;
+  color: #f5d77b;
 }
-#playerCount {
+
+h3 {
+  color: #f5d77b;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+}
+
+select {
+  display: block;
+  width: 100%;
   padding: 12px;
-  border-radius: 8px;
-  margin: 15px;
+  border-radius: 7px;
+  margin-bottom: 15px;
   font-size: 16px;
 }
 
-#gameTable {
-  width: 100%;
-  margin-top: 30px;
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 14px;
+  margin: 5px 3px;
+  background: #e4e9e5;
+  color: #102d20;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
 }
 
-#opponents {
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.primary-button {
+  background: #e6bd4f;
+  color: #241b05;
+}
+
+.declare-button {
+  background: #8ce0a7;
+  color: #07321b;
+}
+
+.status-panel {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   flex-wrap: wrap;
+}
+
+#gameMessage {
+  color: #ffe59a;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+#jokerInfo {
+  font-size: 13px;
+  color: #f5d77b;
+  line-height: 1.6;
+}
+
+.opponents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
   gap: 10px;
 }
 
 .opponent {
-  background: #245c43;
-  padding: 12px;
-  border-radius: 10px;
-}
-
-.table-center {
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-  margin: 35px 0;
-}
-
-#deckPile, #discardPile {
-  background: #f5f5f5;
-  color: #123d2b;
-  padding: 20px 12px;
+  background: #0a3525;
+  border: 1px solid #54856b;
+  padding: 12px 7px;
   border-radius: 8px;
-  font-weight: bold;
+  text-align: center;
+  font-size: 13px;
 }
 
-.cards {
+.opponent.active {
+  border: 2px solid #f5d77b;
+  background: #1b6040;
+}
+
+.table-area {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 15px;
+  flex-wrap: wrap;
+  background: #0d5736;
+  border: 2px solid #d6ad45;
+  border-radius: 12px;
+  padding: 18px 8px;
+  margin-bottom: 16px;
 }
 
-.playing-card {
-  background: white;
-  color: black;
-  width: 55px;
-  height: 85px;
-  border-radius: 7px;
+.pile {
+  text-align: center;
+  min-width: 140px;
+}
+
+.pile-card {
+  width: 95px;
+  height: 120px;
+  background: #f8f5e9;
+  color: #17251d;
+  border: 3px solid #d6ad45;
+  border-radius: 9px;
+  margin: 8px auto;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 19px;
+  text-align: center;
   font-weight: bold;
+  padding: 5px;
 }
 
-.red-card {
-  color: #dc2626;
-}
-
-.black-card {
-  color: #111;
-}
-
-@media (max-width: 400px) {
-  .playing-card {
-    width: 43px;
-    height: 68px;
-    font-size: 16px;
-  }
-}
-.selected-card {
-  transform: translateY(-15px);
-  border: 3px solid #ffd700;
-  box-shadow: 0 0 10px #ffd700;
-}
-
-#gameMessage {
-  margin: 20px 0;
-  color: #ffd700;
-  font-weight: bold;
-}
-
-.table-center button {
-  padding: 12px;
+.hint {
+  color: #c5d8cc;
   font-size: 13px;
-  margin: 5px;
 }
-.game-joker {
-  background: #ffe066;
-  color: #222;
-  border: 3px solid #d49b00;
+
+.my-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  padding: 12px 0;
+  min-height: 115px;
+}
+
+.playing-card {
+  width: 58px;
+  height: 88px;
+  border: 2px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fffdf4;
+  color: #151515;
+  font-size: 16px;
   font-weight: bold;
   white-space: pre-line;
+  line-height: 1.35;
+  padding: 5px 2px;
+  margin: 0;
+  box-shadow: 0 3px 5px #00180f;
 }
 
-.real-joker {
-  background: #d9b3ff;
-  color: #35105c;
-  border: 3px solid #7928a1;
+.playing-card.red-card {
+  color: #d11d2b;
+}
+
+.playing-card.joker-card {
+  background: #ffe18b;
+  color: #33230a;
+  border: 3px solid #d49b00;
+  font-size: 12px;
+}
+
+.playing-card.real-joker {
+  background: #e6c8ff;
+  color: #46136b;
+  border: 3px solid #8c4eb5;
+  font-size: 12px;
+}
+
+.playing-card.selected-card {
+  transform: translateY(-12px);
+  border: 3px solid #00d9ff;
+  box-shadow: 0 0 12px #00d9ff;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#arrangementMessage {
+  color: #ffe59a;
+  text-align: center;
   font-weight: bold;
 }
-#arrangementArea {
-  margin-top: 25px;
-  padding: 15px;
-  background: #174b35;
-  border: 2px solid #d4af37;
-  border-radius: 12px;
+
+.table-scroll {
+  overflow-x: auto;
 }
 
-#arrangementArea button {
-  padding: 10px;
-  margin: 5px;
-  border-radius: 6px;
-  cursor: pointer;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 300px;
 }
 
-.arrangement-group {
-  margin: 12px 0;
+th, td {
+  padding: 11px 8px;
+  border-bottom: 1px solid #47765c;
+  text-align: center;
+}
+
+th {
+  color: #f5d77b;
+}
+
+#roundResult {
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #a8c0b1;
   padding: 12px;
-  background: #0d3324;
-  border: 1px solid #d4af37;
-  border-radius: 8px;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 9px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .playing-card {
+    width: 49px;
+    height: 76px;
+    font-size: 14px;
+  }
+
+  button {
+    font-size: 12px;
+    padding: 10px;
+  }
 }
