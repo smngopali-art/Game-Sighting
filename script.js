@@ -97,7 +97,18 @@ function startGame(numberOfPlayers) {
     }
   }
 
-  discardPile.push(deck.pop());
+  
+let openingCard = deck.pop();
+
+while (openingCard.isRealJoker && deck.length > 0) {
+  deck.push(openingCard);
+  openingCard = deck.pop();
+}
+
+discardPile.push(openingCard);
+
+setGameJokers(openingCard, numberOfPlayers);
+  
 
   document.getElementById("setup").hidden = true;
   document.getElementById("gameTable").hidden = false;
