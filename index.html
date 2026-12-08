@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,66 +6,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Card Game</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
 
-  <main class="game-container">
+  <header>
+    <h1>🃏 My Card Game</h1>
+    <p>Five rounds • Lowest score wins</p>
+  </header>
 
-    <h1>MY CARD GAME</h1>
+  <main>
+    <section id="setup" class="panel">
+      <h2>Start a New Game</h2>
 
-    <div id="setup">
-      <h2>Select Players</h2>
+      <label for="playerCount">Number of players</label>
       <select id="playerCount">
         <option value="2">2 Players</option>
         <option value="3">3 Players</option>
-        <option value="4" selected>4 Players</option>
+        <option value="4">4 Players</option>
         <option value="5">5 Players</option>
       </select>
-      <button id="playButton">START GAME</button>
-    </div>
 
-    <section id="gameTable" hidden>
-      <div id="opponents"></div>
-
-      <div class="table-center">
-  <button id="drawDeck">DRAW FROM DECK</button>
-  <button id="drawDiscard">PICK DISCARD</button>
-</div>
-
-<div id="discardPile">Discard: Empty</div>
-
-<p id="gameMessage">Your turn</p>
-
-<button id="discardButton">DISCARD SELECTED CARD</button>
-
-      <h2>Your Cards</h2>
-      <div id="myCards" class="cards"></div>
+      <button id="playButton" class="primary-button">
+        Start Game
+      </button>
     </section>
 
-<div id="arrangementArea">
-  <h3>Your Arrangement</h3>
+    <section id="gameTable" hidden>
 
-  <p>Select cards from your hand to create a group.</p>
+      <section class="status-panel panel">
+        <div>
+          <strong id="roundLabel">Round 1 of 5</strong>
+          <p id="gameMessage">Your turn!</p>
+        </div>
+        <div id="jokerInfo"></div>
+      </section>
 
-  <button onclick="createGroup(3)">
-    Create 3-Card Group
-  </button>
+      <section class="panel">
+        <h2>Opponents</h2>
+        <div id="opponents" class="opponents"></div>
+      </section>
 
-  <button onclick="createGroup(4)">
-    Create 4-Card Group
-  </button>
+      <section class="table-area">
+        <div class="pile">
+          <h3>Draw Deck</h3>
+          <div id="deckPile" class="pile-card">Deck</div>
+          <button id="drawDeck">Draw from Deck</button>
+        </div>
 
-  <div id="groups"></div>
+        <div class="pile">
+          <h3>Discard Pile</h3>
+          <div id="discardPile" class="pile-card">Empty</div>
+          <button id="drawDiscard">Pick Top Discard</button>
+        </div>
+      </section>
 
-  <button onclick="checkArrangement()">
-    Check Arrangement
-  </button>
+      <section class="panel">
+        <h2>Your Hand</h2>
+        <p class="hint">Select a card after drawing to discard it.</p>
+        <div id="myCards" class="my-cards"></div>
 
-  <p id="arrangementMessage"></p>
-</div>
-    
+        <div class="actions">
+          <button id="discardButton" class="primary-button">
+            Discard Selected Card
+          </button>
+
+          <button id="declareButton" class="declare-button">
+            Declare 4 + 3
+          </button>
+
+          <button id="endTurnButton">
+            End Turn
+          </button>
+        </div>
+
+        <p id="arrangementMessage"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Scoreboard</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Round Score</th>
+                <th>Total Score</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="roundResult" class="panel" hidden>
+        <h2>Round Result</h2>
+        <p id="resultMessage"></p>
+        <button id="nextRoundButton" class="primary-button" hidden>
+          Start Next Round
+        </button>
+        <button id="playAgainButton" class="primary-button" hidden>
+          Play Again
+        </button>
+      </section>
+
+    </section>
   </main>
 
-  <script src="script.js"></script>
+  <footer>
+    <p>My Card Game • Version 1</p>
+  </footer>
+
 </body>
 </html>
