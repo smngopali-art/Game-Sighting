@@ -1,9 +1,9 @@
 
 "use strict";
 
-// =====================================
-// 1. GAME SETTINGS AND VARIABLES
-// =====================================
+// ========================================
+// GAME VARIABLES
+// ========================================
 
 const suits = ["♥", "♦", "♣", "♠"];
 const ranks = [
@@ -15,31 +15,36 @@ let deck = [];
 let players = [];
 let discardPile = [];
 
-let selectedCardIndex = null;
 let currentPlayer = 0;
-let hasDrawn = false;
-
-let roundNumber = 1;
 let numberOfPlayers = 2;
+let roundNumber = 1;
+
+let hasDrawn = false;
 let roundOver = false;
 let gameOver = false;
 
+let selectedIds = [];
+let arrangedGroups = [];
+
+let cardIdCounter = 0;
 let indicatorCard = null;
 let jokerRank = null;
 let extraJokerRank = null;
 let extraJokerSuit = null;
 
 
-// =====================================
-// 2. CARD AND DECK FUNCTIONS
-// =====================================
+// ========================================
+// DECK AND CARD FUNCTIONS
+// ========================================
 
 function createDeck() {
   deck = [];
+  cardIdCounter = 0;
 
   for (const suit of suits) {
     for (const rank of ranks) {
       deck.push({
+        id: ++cardIdCounter,
         rank,
         suit,
         isRealJoker: false
@@ -48,6 +53,7 @@ function createDeck() {
   }
 
   deck.push({
+    id: ++cardIdCounter,
     rank: "JOKER",
     suit: "★",
     isRealJoker: true
@@ -61,21 +67,17 @@ function shuffleDeck() {
   }
 }
 
+function cardName(card) {
+  return card.isRealJoker
+    ? "REAL JOKER"
+    : card.rank + card.suit;
+}
+
 function getCardValue(rank) {
   const values = {
-    A: 1,
-    "2": 2,
-    "3": 3,
-    "4": 4,
-    "5": 5,
-    "6": 6,
-    "7": 7,
-    "8": 8,
-    "9": 9,
-    "10": 10,
-    J: 11,
-    Q: 12,
-    K: 13
+    A: 1, "2": 2, "3": 3, "4": 4,
+    "5": 5, "6": 6, "7": 7, "8": 8,
+    "9": 9, "10": 10, J: 11, Q: 12, K: 13
   };
 
   return values[rank] || 0;
@@ -86,22 +88,15 @@ function getNextRank(rank) {
   return ranks[(index + 1) % ranks.length];
 }
 
-function cardName(card) {
-  if (card.isRealJoker) return "REAL JOKER";
-  return card.rank + card.suit;
-}
 
-
-// =====================================
-// 3. SPECIAL JOKER RULES
-// =====================================
+// ========================================
+// JOKER RULES
+// ========================================
 
 function setGameJokers(card) {
   jokerRank = getNextRank(card.rank);
 
-  // In a five-player game, the extra Joker
-  // is the next rank after the normal Joker rank.
-  extraJokerRank = getNextRank(jokerRank);
+  extraJokerRank = jokerRank === "A" ? "2" : "A";
 
   extraJokerSuit = numberOfPlayers === 5
     ? card.suit
@@ -111,9 +106,7 @@ function setGameJokers(card) {
 function isGameJoker(card) {
   if (card.isRealJoker) return false;
 
-  if (card.rank === jokerRank) {
-    return true;
-  }
+  if (card.rank === jokerRank) return true;
 
   if (
     numberOfPlayers === 5 &&
@@ -130,24 +123,23 @@ function isWildCard(card) {
   return card.isRealJoker || isGameJoker(card);
 }
 
-function getJokerDescription() {
-  let description =
+function jokerDescription() {
+  let message =
     "Indicator: " + cardName(indicatorCard) +
     " | All four " + jokerRank + "s are Jokers";
 
   if (numberOfPlayers === 5) {
-    description +=
-      " | Extra Joker: " +
-      extraJokerRank + extraJokerSuit;
+    message +=
+      " | Extra: " + extraJokerRank + extraJokerSuit;
   }
 
-  return description;
+  return message;
 }
 
 
-// =====================================
-// 4. START GAME AND START ROUND
-// =====================================
+// ========================================
+// START GAME AND ROUND
+// ========================================
 
 function startGame() {
   numberOfPlayers = Number(
@@ -155,7 +147,6 @@ function startGame() {
   );
 
   players = [];
-
   roundNumber = 1;
   gameOver = false;
 
@@ -182,9 +173,11 @@ function startRound() {
   indicatorCard = null;
 
   currentPlayer = 0;
-  selectedCardIndex = null;
   hasDrawn = false;
   roundOver = false;
+
+  selectedIds = [];
+  arrangedGroups = [];
 
   jokerRank = null;
   extraJokerRank = null;
@@ -202,13 +195,11 @@ function startRound() {
     }
   }
 
-  // Turn up the opening card.
+  // Turn a non-real-Joker card face up.
   let openingCard = deck.pop();
 
-  // If the real Joker appears, keep it in the
-  // discard pile and turn another card.
-  if (openingCard.isRealJoker) {
-    discardPile.push(openingCard);
+  while (openingCard && openingCard.isRealJoker) {
+    deck.unshift(openingCard);
     openingCard = deck.pop();
   }
 
@@ -223,22 +214,21 @@ function startRound() {
   document.getElementById("roundResult").hidden = true;
   document.getElementById("arrangementMessage").textContent = "";
 
-  showMessage("Your turn! Draw one card or declare if your 4 + 3 is ready.");
+  showMessage("Your turn. Draw one card.");
 
   updateDisplay();
 }
 
 
-// =====================================
-// 5. DRAWING AND DISCARDING
-// =====================================
+// ========================================
+// DISCARD PILE AND DRAWING
+// ========================================
 
 function recycleDiscardPile() {
   if (deck.length > 0 || discardPile.length <= 1) {
     return;
   }
 
-  // Keep the top discard card.
   const topCard = discardPile.pop();
 
   deck = discardPile;
@@ -247,117 +237,180 @@ function recycleDiscardPile() {
   shuffleDeck();
 }
 
+function clearArrangement() {
+  arrangedGroups = [];
+  selectedIds = [];
+
+  document.getElementById("arrangementMessage").textContent =
+    "Your previous groups were cleared because your hand changed.";
+}
+
 function drawFromDeck() {
-  if (roundOver || currentPlayer !== 0 || hasDrawn) {
-    return;
-  }
+  if (roundOver || currentPlayer !== 0 || hasDrawn) return;
 
   recycleDiscardPile();
 
   if (deck.length === 0) {
-    showMessage("No cards available in the deck.");
+    showMessage("No cards left in the deck.");
     return;
   }
 
+  clearArrangement();
+
   players[0].hand.push(deck.pop());
-
   hasDrawn = true;
-  selectedCardIndex = null;
+  selectedIds = [];
 
-  showMessage("Card drawn. Select one card to discard.");
+  showMessage("You drew a card. Select exactly one card to discard.");
 
   updateDisplay();
 }
 
 function drawFromDiscard() {
-  if (roundOver || currentPlayer !== 0 || hasDrawn) {
-    return;
-  }
+  if (roundOver || currentPlayer !== 0 || hasDrawn) return;
 
   if (discardPile.length === 0) {
     showMessage("Discard pile is empty.");
     return;
   }
 
-  // Only the top discard can be taken.
+  clearArrangement();
+
+  // Only the top discard card can be taken.
   players[0].hand.push(discardPile.pop());
 
   hasDrawn = true;
-  selectedCardIndex = null;
+  selectedIds = [];
 
-  showMessage("Top discard taken. Select one card to discard.");
+  showMessage("You took the top discard. Select one card to discard.");
 
   updateDisplay();
+}
+
+
+// ========================================
+// CARD SELECTION
+// ========================================
+
+function getGroupedCardIds() {
+  return arrangedGroups.flatMap(group => group.ids);
 }
 
 function selectCard(index) {
-  if (
-    roundOver ||
-    currentPlayer !== 0 ||
-    !hasDrawn
-  ) {
+  if (roundOver || currentPlayer !== 0) return;
+
+  const hand = players[0].hand;
+  const card = hand[index];
+
+  if (!card) return;
+
+  // After drawing, selection is only for discarding.
+  if (hasDrawn) {
+    if (selectedIds.includes(card.id)) {
+      selectedIds = [];
+    } else {
+      selectedIds = [card.id];
+    }
+
+    updateDisplay();
     return;
   }
 
-  selectedCardIndex = index;
+  // Before drawing, selection is for making groups.
+  if (hand.length !== 7) return;
+
+  const groupedIds = getGroupedCardIds();
+
+  if (groupedIds.includes(card.id)) {
+    showMessage("This card is already in a group. Remove that group first.");
+    return;
+  }
+
+  if (selectedIds.includes(card.id)) {
+    selectedIds = selectedIds.filter(id => id !== card.id);
+  } else {
+    selectedIds.push(card.id);
+  }
+
+  showMessage(
+    selectedIds.length + " card(s) selected for grouping."
+  );
+
   updateDisplay();
 }
+
+function clearSelection() {
+  selectedIds = [];
+  updateDisplay();
+  showMessage("Selection cleared.");
+}
+
+
+// ========================================
+// DISCARD SELECTED CARD
+// ========================================
 
 function discardSelectedCard() {
   if (roundOver || currentPlayer !== 0) return;
 
   if (!hasDrawn) {
-    showMessage("Draw a card first.");
+    showMessage("Draw a card before discarding.");
     return;
   }
 
-  if (selectedCardIndex === null) {
-    showMessage("Select a card to discard.");
+  if (selectedIds.length !== 1) {
+    showMessage("Select exactly one card to discard.");
     return;
   }
 
-  const removed = players[0].hand.splice(
-    selectedCardIndex,
-    1
-  )[0];
+  const hand = players[0].hand;
+  const index = hand.findIndex(card => card.id === selectedIds[0]);
+
+  if (index === -1) {
+    showMessage("Selected card not found. Select again.");
+    selectedIds = [];
+    updateDisplay();
+    return;
+  }
+
+  const removed = hand.splice(index, 1)[0];
 
   discardPile.push(removed);
 
-  selectedCardIndex = null;
+  selectedIds = [];
   hasDrawn = false;
+  arrangedGroups = [];
 
   showMessage(
     "You discarded " + cardName(removed) +
-    ". You may declare or end your turn."
+    ". Arrange your cards or end your turn."
   );
 
   updateDisplay();
 }
 
 
-// =====================================
-// 6. SEQUENCE, TRIO AND FOUR CHECKING
-// =====================================
+// ========================================
+// VALID SEQUENCES, TRIOS AND FOURS
+// ========================================
 
 function isSequence(cards) {
   if (cards.length !== 3 && cards.length !== 4) {
     return false;
   }
 
-  const normalCards = cards.filter(card => !isWildCard(card));
-  const jokerCount = cards.length - normalCards.length;
+  const normal = cards.filter(card => !isWildCard(card));
+  const jokerCount = cards.length - normal.length;
 
-  if (normalCards.length === 0) {
-    return true;
-  }
+  if (normal.length === 0) return true;
 
-  const suit = normalCards[0].suit;
+  const suit = normal[0].suit;
 
-  if (!normalCards.every(card => card.suit === suit)) {
+  if (!normal.every(card => card.suit === suit)) {
     return false;
   }
 
-  const values = normalCards
+  const values = normal
     .map(card => getCardValue(card.rank))
     .sort((a, b) => a - b);
 
@@ -365,12 +418,12 @@ function isSequence(cards) {
     return false;
   }
 
-  const missingCards =
+  const missing =
     values[values.length - 1] -
     values[0] + 1 -
     values.length;
 
-  return missingCards <= jokerCount;
+  return missing <= jokerCount;
 }
 
 function isSet(cards) {
@@ -378,33 +431,210 @@ function isSet(cards) {
     return false;
   }
 
-  const normalCards = cards.filter(card => !isWildCard(card));
+  const normal = cards.filter(card => !isWildCard(card));
 
-  if (normalCards.length === 0) {
-    return true;
-  }
+  if (normal.length === 0) return true;
 
-  const rank = normalCards[0].rank;
-  const usedSuits = normalCards.map(card => card.suit);
+  const rank = normal[0].rank;
+  const usedSuits = normal.map(card => card.suit);
 
   return (
-    normalCards.every(card => card.rank === rank) &&
-    new Set(usedSuits).size === normalCards.length
+    normal.every(card => card.rank === rank) &&
+    new Set(usedSuits).size === normal.length
   );
 }
 
 function isValidGroup(cards) {
-  if (cards.length !== 3 && cards.length !== 4) {
-    return false;
-  }
-
   return isSequence(cards) || isSet(cards);
 }
 
 
-// =====================================
-// 7. FIND A VALID 4 + 3 ARRANGEMENT
-// =====================================
+// ========================================
+// MANUAL GROUPING
+// ========================================
+
+function createGroup(size) {
+  if (roundOver || currentPlayer !== 0) return;
+
+  if (hasDrawn) {
+    showMessage("Discard your drawn card before grouping.");
+    return;
+  }
+
+  if (players[0].hand.length !== 7) {
+    showMessage("You need exactly 7 cards to arrange groups.");
+    return;
+  }
+
+  if (selectedIds.length !== size) {
+    showMessage("Select exactly " + size + " cards first.");
+    return;
+  }
+
+  const groupedIds = getGroupedCardIds();
+
+  if (selectedIds.some(id => groupedIds.includes(id))) {
+    showMessage("One or more cards are already grouped.");
+    return;
+  }
+
+  const selectedCards = selectedIds.map(id =>
+    players[0].hand.find(card => card.id === id)
+  );
+
+  if (selectedCards.some(card => !card)) {
+    showMessage("Some selected cards could not be found.");
+    return;
+  }
+
+  if (!isValidGroup(selectedCards)) {
+    showMessage("Invalid group. Check your sequence, trio or four.");
+    return;
+  }
+
+  arrangedGroups.push({
+    size,
+    ids: [...selectedIds]
+  });
+
+  selectedIds = [];
+
+  document.getElementById("arrangementMessage").textContent =
+    "Valid " + size + "-card group created!";
+
+  showMessage("Group created. Select the remaining cards.");
+
+  updateDisplay();
+}
+
+function removeGroup(groupIndex) {
+  if (roundOver || currentPlayer !== 0 || hasDrawn) return;
+
+  arrangedGroups.splice(groupIndex, 1);
+  selectedIds = [];
+
+  document.getElementById("arrangementMessage").textContent =
+    "Group removed. You can select those cards again.";
+
+  updateDisplay();
+}
+
+function renderGroups() {
+  const container = document.getElementById("groups");
+  container.innerHTML = "";
+
+  arrangedGroups.forEach((group, index) => {
+    const groupDiv = document.createElement("div");
+    groupDiv.className = "group-item";
+
+    const title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = "Group " + (index + 1) +
+      " (" + group.size + " cards)";
+
+    const cardsText = document.createElement("div");
+    cardsText.className = "group-cards";
+
+    cardsText.textContent = group.ids.map(id => {
+      const card = players[0].hand.find(item => item.id === id);
+      return card ? cardName(card) : "?";
+    }).join("  •  ");
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Remove Group";
+    removeButton.disabled = roundOver || currentPlayer !== 0 || hasDrawn;
+
+    removeButton.addEventListener("click", () => {
+      removeGroup(index);
+    });
+
+    groupDiv.appendChild(title);
+    groupDiv.appendChild(cardsText);
+    groupDiv.appendChild(removeButton);
+
+    container.appendChild(groupDiv);
+  });
+}
+
+
+// ========================================
+// VALIDATE 4 + 3 DECLARATION
+// ========================================
+
+function validateManualArrangement() {
+  if (arrangedGroups.length !== 2) {
+    return {
+      valid: false,
+      message: "Create exactly two groups: one of 3 cards and one of 4."
+    };
+  }
+
+  const sizes = arrangedGroups
+    .map(group => group.size)
+    .sort((a, b) => a - b);
+
+  if (sizes[0] !== 3 || sizes[1] !== 4) {
+    return {
+      valid: false,
+      message: "Your groups must contain 3 cards and 4 cards."
+    };
+  }
+
+  const allIds = arrangedGroups.flatMap(group => group.ids);
+  const handIds = players[0].hand.map(card => card.id);
+
+  if (
+    allIds.length !== 7 ||
+    new Set(allIds).size !== 7 ||
+    handIds.some(id => !allIds.includes(id))
+  ) {
+    return {
+      valid: false,
+      message: "Every card in your hand must belong to one group."
+    };
+  }
+
+  for (const group of arrangedGroups) {
+    const cards = group.ids.map(id =>
+      players[0].hand.find(card => card.id === id)
+    );
+
+    if (!isValidGroup(cards)) {
+      return {
+        valid: false,
+        message: "One of your groups is no longer valid."
+      };
+    }
+  }
+
+  return { valid: true, message: "Valid 4 + 3 arrangement!" };
+}
+
+function declareGame() {
+  if (roundOver || currentPlayer !== 0) return;
+
+  if (hasDrawn || players[0].hand.length !== 7) {
+    showMessage("You must have exactly 7 cards and finish discarding.");
+    return;
+  }
+
+  const result = validateManualArrangement();
+
+  document.getElementById("arrangementMessage").textContent =
+    result.message;
+
+  if (!result.valid) {
+    showMessage(result.message);
+    return;
+  }
+
+  finishRound(0);
+}
+
+
+// ========================================
+// AUTOMATIC ARRANGEMENT CHECK FOR OPPONENTS
+// ========================================
 
 function getCombinations(items, size) {
   const result = [];
@@ -427,12 +657,11 @@ function getCombinations(items, size) {
 }
 
 function findFullArrangement(hand) {
-  if (hand.length !== 7) return null;
+  if (hand.length !== 7) return false;
 
   const indexes = [0, 1, 2, 3, 4, 5, 6];
-  const groupsOfFour = getCombinations(indexes, 4);
 
-  for (const group4Indexes of groupsOfFour) {
+  for (const group4Indexes of getCombinations(indexes, 4)) {
     const group3Indexes = indexes.filter(
       index => !group4Indexes.includes(index)
     );
@@ -440,34 +669,24 @@ function findFullArrangement(hand) {
     const group4 = group4Indexes.map(index => hand[index]);
     const group3 = group3Indexes.map(index => hand[index]);
 
-    if (
-      isValidGroup(group4) &&
-      isValidGroup(group3)
-    ) {
-      return {
-        group4,
-        group3,
-        group4Indexes,
-        group3Indexes
-      };
+    if (isValidGroup(group4) && isValidGroup(group3)) {
+      return true;
     }
   }
 
-  return null;
+  return false;
 }
 
 
-// =====================================
-// 8. SCORING
-// =====================================
+// ========================================
+// SCORING
+// ========================================
 
 function getCardScore(card) {
-  // Real Joker scores the opening indicator's value.
   if (card.isRealJoker) {
     return getCardValue(indicatorCard.rank);
   }
 
-  // Unused game Joker scores 14.
   if (isGameJoker(card)) {
     return 14;
   }
@@ -478,80 +697,44 @@ function getCardScore(card) {
 function calculateRoundScore(player, isDeclarer) {
   if (isDeclarer) return 0;
 
-  // If the player has a complete 4 + 3 arrangement,
-  // all seven cards are arranged.
-  const fullArrangement = findFullArrangement(player.hand);
+  const hand = player.hand;
+  const indexes = hand.map((card, index) => index);
 
-  if (fullArrangement) return 0;
-
-  // Otherwise, find the largest valid group.
-  // Cards outside that group are unarranged.
-  const indexes = player.hand.map((card, index) => index);
-
-  let bestGroupIndexes = [];
+  let bestGroup = [];
 
   for (const size of [4, 3]) {
-    const combinations = getCombinations(indexes, size);
+    for (const groupIndexes of getCombinations(indexes, size)) {
+      const cards = groupIndexes.map(index => hand[index]);
 
-    for (const groupIndexes of combinations) {
-      const group = groupIndexes.map(
-        index => player.hand[index]
-      );
-
-      if (
-        isValidGroup(group) &&
-        groupIndexes.length > bestGroupIndexes.length
-      ) {
-        bestGroupIndexes = groupIndexes;
+      if (isValidGroup(cards) && groupIndexes.length > bestGroup.length) {
+        bestGroup = groupIndexes;
       }
     }
 
-    if (bestGroupIndexes.length === 4) break;
+    if (bestGroup.length === 4) break;
   }
 
-  let total = 0;
+  let score = 0;
 
-  player.hand.forEach((card, index) => {
-    if (!bestGroupIndexes.includes(index)) {
-      total += getCardScore(card);
+  hand.forEach((card, index) => {
+    if (!bestGroup.includes(index)) {
+      score += getCardScore(card);
     }
   });
 
-  return total;
+  return score;
 }
 
 
-// =====================================
-// 9. DECLARATION AND ROUND RESULT
-// =====================================
+// ========================================
+// FINISH ROUND AND SHOW SCORES
+// ========================================
 
-function declareGame() {
-  if (roundOver || currentPlayer !== 0) return;
-
-  if (hasDrawn || players[0].hand.length !== 7) {
-    showMessage("You must have exactly 7 cards to declare.");
-    return;
-  }
-
-  const arrangement = findFullArrangement(players[0].hand);
-
-  if (!arrangement) {
-    document.getElementById("arrangementMessage").textContent =
-      "Invalid! Your cards cannot form a valid 4 + 3 arrangement.";
-
-    return;
-  }
-
-  document.getElementById("arrangementMessage").textContent =
-    "Valid arrangement!";
-
-  finishRound(0, arrangement);
-}
-
-function finishRound(declarerIndex, arrangement) {
+function finishRound(declarerIndex) {
   if (roundOver) return;
 
   roundOver = true;
+  selectedIds = [];
 
   players.forEach((player, index) => {
     player.roundScore = calculateRoundScore(
@@ -564,19 +747,17 @@ function finishRound(declarerIndex, arrangement) {
 
   const declarer = players[declarerIndex];
 
-  let result =
-    declarer.name + " declared successfully!";
+  let message = declarer.name + " declared successfully!";
 
-  if (arrangement) {
-    result +=
-      " Valid groups: " +
-      arrangement.group4.map(cardName).join(" ") +
-      " + " +
-      arrangement.group3.map(cardName).join(" ");
-  }
+  message += "\n";
 
-  document.getElementById("resultMessage").textContent = result;
+  players.forEach(player => {
+    message +=
+      player.name + ": " +
+      player.roundScore + " points. ";
+  });
 
+  document.getElementById("resultMessage").textContent = message;
   document.getElementById("roundResult").hidden = false;
 
   if (roundNumber < 5) {
@@ -585,16 +766,14 @@ function finishRound(declarerIndex, arrangement) {
   } else {
     gameOver = true;
 
-    const winner = [...players].sort(
+    const sorted = [...players].sort(
       (a, b) => a.totalScore - b.totalScore
-    )[0];
+    );
 
     document.getElementById("resultMessage").textContent +=
-      " Game over! Winner: " +
-      winner.name +
-      " with " +
-      winner.totalScore +
-      " points.";
+      "\nGame over! Winner: " +
+      sorted[0].name +
+      " with " + sorted[0].totalScore + " points.";
 
     document.getElementById("nextRoundButton").hidden = true;
     document.getElementById("playAgainButton").hidden = false;
@@ -605,12 +784,25 @@ function finishRound(declarerIndex, arrangement) {
 }
 
 
-// =====================================
-// 10. OPPONENT AUTOMATIC TURNS
-// =====================================
+// ========================================
+// OPPONENT TURNS
+// ========================================
 
-function playOpponentTurns() {
-  if (roundOver) return;
+function endHumanTurn() {
+  if (roundOver || currentPlayer !== 0) return;
+
+  if (hasDrawn) {
+    showMessage("Discard a card before ending your turn.");
+    return;
+  }
+
+  if (players[0].hand.length !== 7) {
+    showMessage("You must have 7 cards.");
+    return;
+  }
+
+  selectedIds = [];
+  arrangedGroups = [];
 
   currentPlayer = 1;
   playNextOpponent();
@@ -622,10 +814,10 @@ function playNextOpponent() {
   if (currentPlayer >= players.length) {
     currentPlayer = 0;
     hasDrawn = false;
-    selectedCardIndex = null;
+    selectedIds = [];
+    arrangedGroups = [];
 
-    showMessage("Your turn! Draw a card or declare.");
-
+    showMessage("Your turn! Draw a card.");
     updateDisplay();
     return;
   }
@@ -640,7 +832,6 @@ function playNextOpponent() {
 
     recycleDiscardPile();
 
-    // Opponent randomly chooses deck or top discard.
     const takeDiscard =
       discardPile.length > 0 &&
       (deck.length === 0 || Math.random() < 0.5);
@@ -666,63 +857,57 @@ function playNextOpponent() {
         Math.random() * player.hand.length
       );
 
-      const discarded = player.hand.splice(
-        randomIndex,
-        1
-      )[0];
-
+      const discarded = player.hand.splice(randomIndex, 1)[0];
       discardPile.push(discarded);
 
       updateDisplay();
 
-      // Opponent checks whether their 7 cards can be arranged.
-      const arrangement = findFullArrangement(player.hand);
-
-      if (arrangement) {
-        finishRound(currentPlayer, arrangement);
+      if (findFullArrangement(player.hand)) {
+        finishRound(currentPlayer);
         return;
       }
 
       currentPlayer++;
       playNextOpponent();
+    }, 700);
 
-    }, 800);
-
-  }, 800);
-}
-
-function endHumanTurn() {
-  if (roundOver || currentPlayer !== 0) return;
-
-  if (hasDrawn) {
-    showMessage("Discard a card before ending your turn.");
-    return;
-  }
-
-  if (players[0].hand.length !== 7) {
-    showMessage("You must have 7 cards.");
-    return;
-  }
-
-  playOpponentTurns();
+  }, 700);
 }
 
 
-// =====================================
-// 11. DISPLAY AND SCOREBOARD
-// =====================================
+// ========================================
+// SCOREBOARD AND DISPLAY
+// ========================================
+
+function renderScoreboard() {
+  const body = document.getElementById("scoreboard");
+  body.innerHTML = "";
+
+  players.forEach(player => {
+    const row = document.createElement("tr");
+
+    [player.name, player.roundScore, player.totalScore]
+      .forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+    body.appendChild(row);
+  });
+}
 
 function updateDisplay() {
   if (!players.length) return;
 
-  // Opponent display.
+  // Opponents
   const opponents = document.getElementById("opponents");
   opponents.innerHTML = "";
 
   players.slice(1).forEach((player, index) => {
     const realIndex = index + 1;
-
     const div = document.createElement("div");
+
     div.className = "opponent";
 
     if (currentPlayer === realIndex && !roundOver) {
@@ -737,164 +922,14 @@ function updateDisplay() {
     opponents.appendChild(div);
   });
 
-  // Human hand.
+  // Player's cards
   const myCards = document.getElementById("myCards");
   myCards.innerHTML = "";
+
+  const groupedIds = getGroupedCardIds();
 
   players[0].hand.forEach((card, index) => {
     const button = document.createElement("button");
 
-    button.className = "playing-card";
-
-    if (["♥", "♦"].includes(card.suit)) {
-      button.classList.add("red-card");
-    }
-
-    if (card.isRealJoker) {
-      button.classList.add("real-joker");
-      button.textContent = "REAL\nJOKER";
-    } else if (isGameJoker(card)) {
-      button.classList.add("joker-card");
-      button.textContent = "JOKER\n" + cardName(card);
-    } else {
-      button.textContent = cardName(card);
-    }
-
-    if (selectedCardIndex === index) {
-      button.classList.add("selected-card");
-    }
-
-    button.addEventListener("click", () => selectCard(index));
-
-    myCards.appendChild(button);
-  });
-
-  // Deck and discard.
-  document.getElementById("deckPile").textContent =
-    "🂠\n" + deck.length + " cards";
-
-  const topCard = discardPile[discardPile.length - 1];
-
-  document.getElementById("discardPile").textContent =
-    topCard ? cardName(topCard) : "Empty";
-
-  document.getElementById("jokerInfo").textContent =
-    indicatorCard ? getJokerDescription() : "";
-
-  // Scoreboard.
-  renderScoreboard();
-
-  // Buttons.
-  const humanTurn = currentPlayer === 0 && !roundOver;
-
-  document.getElementById("drawDeck").disabled =
-    !humanTurn || hasDrawn;
-
-  document.getElementById("drawDiscard").disabled =
-    !humanTurn || hasDrawn || discardPile.length === 0;
-
-  document.getElementById("discardButton").disabled =
-    !humanTurn || !hasDrawn || selectedCardIndex === null;
-
-  document.getElementById("declareButton").disabled =
-    !humanTurn ||
-    hasDrawn ||
-    players[0].hand.length !== 7;
-
-  document.getElementById("endTurnButton").disabled =
-    !humanTurn ||
-    hasDrawn ||
-    players[0].hand.length !== 7;
-
-  document.getElementById("roundLabel").textContent =
-    "Round " + roundNumber + " of 5";
-}
-
-function renderScoreboard() {
-  const body = document.getElementById("scoreboard");
-  body.innerHTML = "";
-
-  players.forEach(player => {
-    const row = document.createElement("tr");
-
-    const name = document.createElement("td");
-    const round = document.createElement("td");
-    const total = document.createElement("td");
-
-    name.textContent = player.name;
-    round.textContent = player.roundScore;
-    total.textContent = player.totalScore;
-
-    row.appendChild(name);
-    row.appendChild(round);
-    row.appendChild(total);
-
-    body.appendChild(row);
-  });
-}
-
-function showMessage(message) {
-  document.getElementById("gameMessage").textContent = message;
-}
-
-
-// =====================================
-// 12. NEXT ROUND AND RESTART
-// =====================================
-
-function nextRound() {
-  if (!roundOver || roundNumber >= 5) return;
-
-  roundNumber++;
-  startRound();
-}
-
-function playAgain() {
-  document.getElementById("roundResult").hidden = true;
-  startGame();
-}
-
-
-// =====================================
-// 13. BUTTON EVENTS
-// =====================================
-
-document.getElementById("playButton").addEventListener(
-  "click",
-  startGame
-);
-
-document.getElementById("drawDeck").addEventListener(
-  "click",
-  drawFromDeck
-);
-
-document.getElementById("drawDiscard").addEventListener(
-  "click",
-  drawFromDiscard
-);
-
-document.getElementById("discardButton").addEventListener(
-  "click",
-  discardSelectedCard
-);
-
-document.getElementById("declareButton").addEventListener(
-  "click",
-  declareGame
-);
-
-document.getElementById("endTurnButton").addEventListener(
-  "click",
-  endHumanTurn
-);
-
-document.getElementById("nextRoundButton").addEventListener(
-  "click",
-  nextRound
-);
-
-document.getElementById("playAgainButton").addEventListener(
-  "click",
-  playAgain
-);
+    button.type = "button";
+    button.className = "playi
