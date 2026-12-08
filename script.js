@@ -345,3 +345,76 @@ document.getElementById("playButton").addEventListener("click", () => {
 document.getElementById("drawDeck").addEventListener("click", drawFromDeck);
 document.getElementById("drawDiscard").addEventListener("click", drawFromDiscard);
 document.getElementById("discardButton").addEventListener("click", discardSelectedCard);
+
+let arrangedGroups = [];
+
+function createGroup(size) {
+  if (currentPlayer !== 0 || hasDrawn) {
+    showMessage("Finish your turn before arranging cards.");
+    return;
+  }
+
+  const selected = players[0].hand
+    .map((card, index) => ({ card, index }))
+    .filter(item => selectedCards.includes(item.index));
+
+  if (selected.length !== size) {
+    showMessage("Select exactly " + size + " cards.");
+    return;
+  }
+
+  const cards = selected.map(item => item.card);
+
+  if (!isValidGroup(cards, players.length)) {
+    showMessage("These cards do not form a valid group.");
+    return;
+  }
+
+  arrangedGroups.push(cards);
+
+  const indexes = selected.map(item => item.index);
+  players[0].hand = players[0].hand.filter(
+    (card, index) => !indexes.includes(index)
+  );
+
+  selectedCards = [];
+  updateDisplay();
+  displayGroups();
+  showMessage("Group created successfully!");
+}
+
+function displayGroups() {
+  const area = document.getElementById("groups");
+  area.innerHTML = "";
+
+  arrangedGroups.forEach((group, index) => {
+    const div = document.createElement("div");
+    div.className = "arrangement-group";
+
+    div.textContent =
+      "Group " + (index + 1) + ": " +
+      group.map(card => card.rank + card.suit).join(" ");
+
+    area.appendChild(div);
+  });
+}
+
+function checkArrangement() {
+  if (arrangedGroups.length !== 2) {
+    showMessage("You need exactly two groups.");
+    return;
+  }
+
+  const sizes = arrangedGroups
+    .map(group => group.length)
+    .sort((a, b) => a - b);
+
+  if (sizes[0] === 3 && sizes[1] === 4) {
+    document.getElementById("arrangementMessage").textContent =
+      "Valid 4 + 3 arrangement!";
+  } else {
+    document.getElementById("arrangementMessage").textContent =
+      "Invalid arrangement. You need 3 + 4 cards.";
+  }
+}
+
