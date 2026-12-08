@@ -326,6 +326,14 @@ if (card.isRealJoker) {
     "Deck: " + deck.length;
 }
 
+function isValidGroup(cards, numberOfPlayers) {
+  return (
+    isSequence(cards, numberOfPlayers) ||
+    isTrio(cards, numberOfPlayers) ||
+    isFour(cards, numberOfPlayers)
+  );
+}
+
 function showMessage(message) {
   document.getElementById("gameMessage").textContent = message;
 }
