@@ -127,3 +127,20 @@ button:active {
     font-size: 16px;
   }
 }
+.selected-card {
+  transform: translateY(-15px);
+  border: 3px solid #ffd700;
+  box-shadow: 0 0 10px #ffd700;
+}
+
+#gameMessage {
+  margin: 20px 0;
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.table-center button {
+  padding: 12px;
+  font-size: 13px;
+  margin: 5px;
+}
