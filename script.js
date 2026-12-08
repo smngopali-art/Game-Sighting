@@ -5,6 +5,7 @@ const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 let deck = [];
 let players = [];
 let discardPile = [];
+let selectedCards = [];
 let selectedCard = null;
 let currentPlayer = 0;
 let hasDrawn = false;
