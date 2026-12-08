@@ -189,7 +189,13 @@ function drawFromDiscard() {
 }
 
 function selectCard(index) {
-  if (currentPlayer !== 0 || !hasDrawn) return;
+  if (currentPlayer !== 0 || hasDrawn) return;
+
+  if (selectedCards.includes(index)) {
+    selectedCards = selectedCards.filter(i => i !== index);
+  } else {
+    selectedCards.push(index);
+  }
 
   selectedCard = index;
   updateDisplay();
