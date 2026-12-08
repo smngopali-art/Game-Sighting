@@ -51,3 +51,79 @@ button {
 button:active {
   transform: scale(0.96);
 }
+#playerCount {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 15px;
+  font-size: 16px;
+}
+
+#gameTable {
+  width: 100%;
+  margin-top: 30px;
+}
+
+#opponents {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opponent {
+  background: #245c43;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.table-center {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 35px 0;
+}
+
+#deckPile, #discardPile {
+  background: #f5f5f5;
+  color: #123d2b;
+  padding: 20px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.playing-card {
+  background: white;
+  color: black;
+  width: 55px;
+  height: 85px;
+  border-radius: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.red-card {
+  color: #dc2626;
+}
+
+.black-card {
+  color: #111;
+}
+
+@media (max-width: 400px) {
+  .playing-card {
+    width: 43px;
+    height: 68px;
+    font-size: 16px;
+  }
+}
