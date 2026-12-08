@@ -260,10 +260,19 @@ function updateDisplay() {
       div.classList.add("selected-card");
     }
 
-    div.textContent =
-      card.rank === "JOKER"
-        ? "JOKER"
-        : card.rank + card.suit;
+    
+if (card.isRealJoker) {
+  div.textContent = "REAL JOKER";
+  div.classList.add("real-joker");
+
+} else if (isGameJoker(card, players.length)) {
+  div.textContent = "JOKER\n" + card.rank + card.suit;
+  div.classList.add("game-joker");
+
+} else {
+  div.textContent = card.rank + card.suit;
+}
+    
 
     div.addEventListener("click", () => selectCard(index));
 
