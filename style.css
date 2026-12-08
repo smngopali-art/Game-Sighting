@@ -158,3 +158,25 @@ button:active {
   border: 3px solid #7928a1;
   font-weight: bold;
 }
+#arrangementArea {
+  margin-top: 25px;
+  padding: 15px;
+  background: #174b35;
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+}
+
+#arrangementArea button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.arrangement-group {
+  margin: 12px 0;
+  padding: 12px;
+  background: #0d3324;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+}
