@@ -10,7 +10,9 @@ let currentPlayer = 0;
 let hasDrawn = false;
 let gameRunning = false;
 
+
 let jokerRank = null;
+let extraJokerRank = null;
 let extraJokerSuit = null;
 
 function getNextRank(rank) {
@@ -24,11 +26,11 @@ function getNextRank(rank) {
 }
 
 function setGameJokers(card, numberOfPlayers) {
-  if (card.isRealJoker) {
-    return false;
-  }
+  if (card.isRealJoker) return false;
 
   jokerRank = getNextRank(card.rank);
+
+  extraJokerRank = jokerRank === "A" ? "2" : "A";
 
   extraJokerSuit = numberOfPlayers === 5
     ? card.suit
@@ -44,7 +46,7 @@ function isGameJoker(card, numberOfPlayers) {
 
   if (
     numberOfPlayers === 5 &&
-    card.rank === "A" &&
+    card.rank === extraJokerRank &&
     card.suit === extraJokerSuit
   ) {
     return true;
