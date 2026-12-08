@@ -8,6 +8,7 @@ let discardPile = [];
 let selectedCard = null;
 let currentPlayer = 0;
 let hasDrawn = false;
+let gameRunning = false;
 
 function createDeck() {
   deck = [];
@@ -37,6 +38,7 @@ function startGame(numberOfPlayers) {
   currentPlayer = 0;
   hasDrawn = false;
   selectedCard = null;
+  gameRunning = true;
 
   for (let i = 0; i < numberOfPlayers; i++) {
     players.push({
@@ -51,17 +53,17 @@ function startGame(numberOfPlayers) {
     }
   }
 
-  // Turn one card face-up
   discardPile.push(deck.pop());
 
   document.getElementById("setup").hidden = true;
   document.getElementById("gameTable").hidden = false;
 
   updateDisplay();
+  showMessage("Your turn! Draw a card.");
 }
 
 function drawFromDeck() {
-  if (currentPlayer !== 0 || hasDrawn) return;
+  if (!gameRunning || currentPlayer !== 0 || hasDrawn) return;
 
   if (deck.length === 0) {
     showMessage("Deck is empty!");
@@ -77,7 +79,7 @@ function drawFromDeck() {
 }
 
 function drawFromDiscard() {
-  if (currentPlayer !== 0 || hasDrawn) return;
+  if (!gameRunning || currentPlayer !== 0 || hasDrawn) return;
 
   if (discardPile.length === 0) {
     showMessage("Discard pile is empty!");
@@ -92,7 +94,16 @@ function drawFromDiscard() {
   showMessage("Select a card to discard.");
 }
 
+function selectCard(index) {
+  if (currentPlayer !== 0 || !hasDrawn) return;
+
+  selectedCard = index;
+  updateDisplay();
+}
+
 function discardSelectedCard() {
+  if (!gameRunning || currentPlayer !== 0) return;
+
   if (!hasDrawn) {
     showMessage("Draw a card first!");
     return;
@@ -106,29 +117,76 @@ function discardSelectedCard() {
   let removed = players[0].hand.splice(selectedCard, 1)[0];
 
   discardPile.push(removed);
-
   selectedCard = null;
   hasDrawn = false;
 
   updateDisplay();
   showMessage("Your turn is complete.");
+
+  if (players.length > 1) {
+    setTimeout(playNextOpponent, 1000);
+  } else {
+    showMessage("Your turn again!");
+  }
 }
 
-function selectCard(index) {
-  selectedCard = index;
+function playNextOpponent() {
+  if (!gameRunning) return;
+
+  currentPlayer++;
+
+  if (currentPlayer >= players.length) {
+    currentPlayer = 0;
+    updateDisplay();
+    showMessage("Your turn! Draw a card.");
+    return;
+  }
+
+  let player = players[currentPlayer];
+
+  showMessage(player.name + " is playing...");
+
+  // Opponent chooses either the deck or the top discard card.
+  let takeDiscard =
+    discardPile.length > 0 && Math.random() < 0.5;
+
+  if (takeDiscard) {
+    player.hand.push(discardPile.pop());
+  } else if (deck.length > 0) {
+    player.hand.push(deck.pop());
+  } else if (discardPile.length > 0) {
+    player.hand.push(discardPile.pop());
+  } else {
+    showMessage("No cards left to draw!");
+    return;
+  }
+
   updateDisplay();
+
+  setTimeout(() => {
+    let randomIndex = Math.floor(Math.random() * player.hand.length);
+    let discarded = player.hand.splice(randomIndex, 1)[0];
+
+    discardPile.push(discarded);
+
+    updateDisplay();
+    showMessage(player.name + " discarded a card.");
+
+    setTimeout(playNextOpponent, 1000);
+  }, 1000);
 }
 
 function updateDisplay() {
   const opponents = document.getElementById("opponents");
   opponents.innerHTML = "";
 
-  players.slice(1).forEach(player => {
+  players.slice(1).forEach((player, index) => {
     opponents.innerHTML += `
       <div class="opponent">
         ${player.name}<br>
         🂠 🂠 🂠 🂠 🂠 🂠 🂠
-      </div>`;
+      </div>
+    `;
   });
 
   const myCards = document.getElementById("myCards");
@@ -137,16 +195,18 @@ function updateDisplay() {
   players[0].hand.forEach((card, index) => {
     const div = document.createElement("div");
 
-    div.className = "playing-card " +
+    div.className =
+      "playing-card " +
       (["♥", "♦"].includes(card.suit) ? "red-card" : "black-card");
 
     if (selectedCard === index) {
       div.classList.add("selected-card");
     }
 
-    div.textContent = card.rank === "JOKER"
-      ? "JOKER"
-      : card.rank + card.suit;
+    div.textContent =
+      card.rank === "JOKER"
+        ? "JOKER"
+        : card.rank + card.suit;
 
     div.addEventListener("click", () => selectCard(index));
 
@@ -156,7 +216,9 @@ function updateDisplay() {
   const topCard = discardPile[discardPile.length - 1];
 
   document.getElementById("discardPile").textContent =
-    topCard ? "Discard: " + topCard.rank + topCard.suit : "Discard: Empty";
+    topCard
+      ? "Discard: " + topCard.rank + topCard.suit
+      : "Discard: Empty";
 
   document.getElementById("deckPile").textContent =
     "Deck: " + deck.length;
