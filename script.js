@@ -10,6 +10,50 @@ let currentPlayer = 0;
 let hasDrawn = false;
 let gameRunning = false;
 
+let jokerRank = null;
+let extraJokerSuit = null;
+
+function getNextRank(rank) {
+  const order = [
+    "A","2","3","4","5","6","7",
+    "8","9","10","J","Q","K"
+  ];
+
+  const index = order.indexOf(rank);
+  return order[(index + 1) % 13];
+}
+
+function setGameJokers(card, numberOfPlayers) {
+  if (card.isRealJoker) {
+    return false;
+  }
+
+  jokerRank = getNextRank(card.rank);
+
+  extraJokerSuit = numberOfPlayers === 5
+    ? card.suit
+    : null;
+
+  return true;
+}
+
+function isGameJoker(card, numberOfPlayers) {
+  if (card.isRealJoker) return true;
+
+  if (card.rank === jokerRank) return true;
+
+  if (
+    numberOfPlayers === 5 &&
+    card.rank === "A" &&
+    card.suit === extraJokerSuit
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+
 function createDeck() {
   deck = [];
 
