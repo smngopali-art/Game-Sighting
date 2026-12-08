@@ -55,6 +55,42 @@ function isGameJoker(card, numberOfPlayers) {
   return false;
 }
 
+function isTrio(cards, numberOfPlayers) {
+  if (cards.length !== 3) return false;
+
+  const normal = cards.filter(card =>
+    !isGameJoker(card, numberOfPlayers)
+  );
+
+  if (normal.length === 0) return true;
+
+  const rank = normal[0].rank;
+  const suitsUsed = normal.map(card => card.suit);
+
+  return (
+    normal.every(card => card.rank === rank) &&
+    new Set(suitsUsed).size === normal.length
+  );
+}
+
+function isFour(cards, numberOfPlayers) {
+  if (cards.length !== 4) return false;
+
+  const normal = cards.filter(card =>
+    !isGameJoker(card, numberOfPlayers)
+  );
+
+  if (normal.length === 0) return true;
+
+  const rank = normal[0].rank;
+  const suitsUsed = normal.map(card => card.suit);
+
+  return (
+    normal.every(card => card.rank === rank) &&
+    new Set(suitsUsed).size === normal.length
+  );
+}
+
 
 function createDeck() {
   deck = [];
